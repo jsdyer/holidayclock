@@ -1,7 +1,7 @@
 {
   "id": "holidayclock",
   "title": "Holiday Clock",
-  "description": "Compare holiday calendars and count working days with rules you can inspect.",
+  "description": "Count business days between two dates in Canada. Compare provincial holidays, choose your weekends and add workplace closures to see exactly which days count.",
   "category": "places",
   "tags": [
     "holidays",

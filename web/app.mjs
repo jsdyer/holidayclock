@@ -15,7 +15,7 @@ async function calculate(p,year,settings){validateYear(year);const capture=p.cou
 function sourceSummary(c){const parts=[];if(c.captures.length){const oldest=c.captures.map(x=>x.capturedAt).sort()[0];parts.push(`Canada Holidays · captured ${oldest.slice(0,10)}`);}if(c.a.country!=='CA'||c.b.country!=='CA')parts.push(`Local date-holidays ${config.sources.libraryVersion} rules · reviewed ${config.sources.reviewedAt}`);return parts.join(' / ');}
 async function runCompare(event){event?.preventDefault();const token=++request,settings=selection(),key=JSON.stringify(settings);textStatus('status','Preparing the selected calendars…');$('compare-button').disabled=true;
  try{validateYear(settings.year);const [a,b]=await Promise.all([calculate(settings.a,settings.year,settings),calculate(settings.b,settings.year,settings)]);if(token!==request)return;if(key!==JSON.stringify(selection())){textStatus('status','The selection changed while calendars were loading. Compare again to use it.');return;}
-  current={...settings,recordsA:a.records,recordsB:b.records,rows:compare(a.records,b.records),capturedAt:new Date().toISOString(),captures:[a.capture,b.capture].filter(Boolean)};plannerRequest++;$('planner-button').disabled=false;$('planner-result').hidden=true;textStatus('planner-status','Use either displayed calendar. Ranges can cross years.');render();textStatus('status',`${settings.year} comparison ready. ${settings.observed?'Canadian observed dates':'Canadian nominal dates'} selected.`);
+  current={...settings,recordsA:a.records,recordsB:b.records,rows:compare(a.records,b.records),capturedAt:new Date().toISOString(),captures:[a.capture,b.capture].filter(Boolean)};plannerRequest++;$('planner-button').disabled=false;$('planner-result').hidden=true;textStatus('planner-status','Use either displayed calendar. Ranges can cross years.');render();textStatus('status',`${settings.year} comparison ready. ${settings.observed?'Canadian observed dates':'Canadian nominal dates'} selected.`);return true;
  }catch(e){if(token===request)textStatus('status',`${e.message} ${current?'Your previous comparison is unchanged.':'No comparison has loaded yet.'}`,true);}finally{if(token===request)$('compare-button').disabled=false;}}
 function safeLink(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}}
 function render(){const c=current;$('results').hidden=false;$('capture-label').textContent=`${c.year} / Dated calendar comparison`;$('source-status').textContent=sourceSummary(c);for(const side of['a','b']){const name=label(c[side]);$('label-'+side).textContent=`dates · ${name}`;$('table-'+side).textContent=side.toUpperCase()+' / '+name;$('count-'+side).textContent=new Set((side==='a'?c.recordsA:c.recordsB).map(r=>r.date)).size;$('planner-side').options[side==='a'?0:1].textContent=name;}$('count-shared').textContent=c.rows.filter(r=>r.a.length&&r.b.length).length;$('count-different').textContent=c.rows.filter(r=>!r.a.length||!r.b.length).length;renderRows();}
@@ -28,9 +28,32 @@ function exportFile(kind){if(!current)return;const c=current,stem=`holidayclock-
 async function runPlanner(event){event?.preventDefault();if(!current){textStatus('planner-status','Compare calendars first.',true);return;}const token=++plannerRequest,c=current,side=$('planner-side').value,p=c[side],start=$('start').value,end=$('end').value,weekends=[...document.querySelectorAll('[name="weekend"]:checked')].map(n=>Number(n.value));$('planner-button').disabled=true;textStatus('planner-status','Preparing the calendar coverage for this range…');
  try{validDate(start);validDate(end);countDays(start,end,[]);const first=Number(start.slice(0,4)),last=Number(end.slice(0,4)),extra=extraDates($('extra').value),settings={weekends,extra,includeStart:$('include-start').checked,includeEnd:$('include-end').checked};validateYear(first);validateYear(last);const years=Array.from({length:last-first+1},(_,i)=>first+i),sets=await Promise.all(years.map(y=>calculate(p,y,{observed:c.observed,allTypes:false})));if(token!==plannerRequest||c!==current)return;const records=sets.flatMap(s=>s.records).filter(r=>r.type==='public'),r=countDays(start,end,records,settings);$('planner-result').hidden=false;$('working-count').textContent=r.working;$('count-breakdown').textContent=`${r.total} included dates = ${r.working} working + ${r.weekend} weekend + ${r.holiday} holiday / extra closure.`;$('planner-basis').textContent=`${label(p)} · ${start} to ${end} · public holidays only · ${c.observed?'Canadian observed':'Canadian nominal'} dates. ${extra.filter(d=>d<start||d>end).length} extra dates fall outside this range.`;$('day-list').replaceChildren();for(const d of r.dates){const row=el('div',undefined,d.type);row.append(el('span',d.date),el('span',d.type==='holiday'?'holiday / closure':d.type));$('day-list').append(row);}textStatus('planner-status',`Count ready using calendar coverage for ${years.join(', ')}.`);
  }catch(e){if(token===plannerRequest)textStatus('planner-status',`${e.message} The previous count is unchanged.`,true);}finally{if(token===plannerRequest)$('planner-button').disabled=false;}}
+async function openWorkedWeek(side) {
+  setPlace('a', {country: 'CA', region: 'BC'});
+  setPlace('b', {country: 'CA', region: 'NS'});
+  $('year').value = '2026';
+  $('observed').checked = true;
+  $('all-types').checked = false;
+  $('start').value = '2026-09-28';
+  $('end').value = '2026-10-02';
+  $('include-start').checked = $('include-end').checked = true;
+  $('planner-side').value = side;
+  $('extra').value = '';
+  for (const box of document.querySelectorAll('[name="weekend"]')) box.checked = ['0', '6'].includes(box.value);
+  if (await runCompare()) {
+    await runPlanner();
+    if (!$('planner-result').hidden) {
+      $('planner-result').focus({preventScroll: true});
+      $('planner-result').scrollIntoView({block: 'start'});
+      return;
+    }
+  }
+  $('planner').scrollIntoView();
+}
+
 async function init(){try{const [configuration,seed]=await Promise.all([fetch('./config.json').then(r=>{if(!r.ok)throw Error('Configuration could not load.');return r.json();}),fetch('./data/canada.json').then(r=>{if(!r.ok)throw Error('Bundled calendars could not load.');return r.json();})]);config=configuration;getCanada=canadianStore(seed,config.sources.canadaBase);$('country-count').textContent=Object.keys(countries).length;
  for(const side of['a','b']){for(const [code,name]of Object.entries(countries).sort((a,b)=>a[1].localeCompare(b[1])))option($('country-'+side),code,name);setPlace(side,side==='a'?config.defaultA:config.defaultB);$('country-'+side).addEventListener('change',()=>fillRegions(side));}
- const now=new Date().toISOString().slice(0,10),year=Math.max(config.minimumYear,Math.min(config.maximumYear,Number(now.slice(0,4))));$('year').value=year;$('year').min=config.minimumYear;$('year').max=config.maximumYear;$('start').value=Number(now.slice(0,4))===year?now:`${year}-01-01`;$('end').value=addDays($('start').value,30);for(const id of['start','end']){$(id).min=`${config.minimumYear}-01-01`;$(id).max=`${config.maximumYear}-12-31`;}
+ const now=new Date().toISOString().slice(0,10),year=Math.max(config.minimumYear,Math.min(config.maximumYear,Number(now.slice(0,4))));$('year').value=year;$('year').min=config.minimumYear;$('year').max=config.maximumYear;$('start').value=Number(now.slice(0,4))===year?now:`${year}-01-01`;$('end').value=[addDays($('start').value,30),`${config.maximumYear}-12-31`].sort()[0];for(const id of['start','end']){$(id).min=`${config.minimumYear}-01-01`;$(id).max=`${config.maximumYear}-12-31`;}
  for(const [i,name]of['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].entries()){const label=el('label'),input=el('input');input.type='checkbox';input.name='weekend';input.value=i;input.checked=config.weekendDays.includes(i);label.append(input,document.createTextNode(name));$('weekend-options').append(label);}for(const p of config.presets){const b=el('button',p.label);b.type='button';b.addEventListener('click',()=>{setPlace('a',p.a);setPlace('b',p.b);runCompare();});$('presets').append(b);}
  $('version').textContent=`Local date-holidays ${config.sources.libraryVersion} · rules reviewed ${config.sources.reviewedAt}. Canadian bundled years: ${Object.keys(seed.years).join(', ')}; captured ${seed.retrievedAt.slice(0,10)}. Canadian cache refreshes monthly; other years load on request. No registration or API key required.`;
  $('compare-form').addEventListener('submit',runCompare);$('planner-form').addEventListener('submit',runPlanner);$('planner-form').addEventListener('input',()=>{plannerRequest++;$('planner-button').disabled=false;textStatus('planner-status','Planner settings changed. Count again to apply them.');});$('filter').addEventListener('input',renderRows);$('differences').addEventListener('change',renderRows);for(const id of['csv','json','ics-a','ics-b'])$(id).addEventListener('click',()=>exportFile(id));if (document.body.dataset.useCase === 'bc-business-days') {
@@ -39,7 +62,10 @@ async function init(){try{const [configuration,seed]=await Promise.all([fetch('.
    $('include-start').checked=false;
    $('include-end').checked=true;
  }
- await runCompare();
- if (current && document.body.dataset.useCase === 'bc-business-days') await runPlanner();
+ if (await runCompare()) await runPlanner();
+ for (const button of document.querySelectorAll('[data-example-side]')) {
+   button.addEventListener('click', () => openWorkedWeek(button.dataset.exampleSide));
+   button.disabled = false;
+ }
  }catch(e){textStatus('status',`${e.message} Reload the page to try again.`,true);}}
 init();
