@@ -52,6 +52,19 @@ def main():
                 assert case_page.locator('link[rel="canonical"]').get_attribute('href') == 'https://coolcode.ca/holidayclock/bc-business-days.html'
                 assert case_page.locator('h1').inner_text() in case_page.title()
                 assert case_page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                map_url = f'http://127.0.0.1:{server.server_port}/holidayclock/canadian-holiday-map.html'
+                case_page.goto(map_url)
+                case_page.locator('#map-day').wait_for(state='visible')
+                assert case_page.locator('.tiles li').count() == 13
+                year = case_page.locator('#map-year').input_value()
+                day = case_page.locator('#map-day option').last.get_attribute('value')
+                row = case_page.locator(f'details[data-source-year="{year}"] tr[data-day="{day}"]')
+                expected_names = row.locator('td').last.text_content()
+                case_page.locator('#map-day').select_option(day)
+                assert case_page.locator('#federal-name').inner_text() == expected_names
+                case_page.reload()
+                assert case_page.locator('#map-day').input_value() == day
+                assert case_page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 browser.close()
             print('Browser checks passed: Canadian and international calendars, working days, ICS, preserved results, mobile layout')
         finally:server.shutdown()

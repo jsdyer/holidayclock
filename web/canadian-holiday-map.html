@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}} · Holiday Clock</title><meta name="description" content="{{DESCRIPTION}}">
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./holiday-map.css">
+{{METRICS}}<script type="module" src="./holiday-map.mjs"></script>
+</head><body>
+<a class="skip" href="#main">Skip to the map</a>
+<header class="top"><a class="brand" href="https://coolcode.ca/">CoolCode.ca</a><nav><a href="./">Holiday Clock</a><a href="#records">Source records</a></nav></header>
+<main id="main" class="map-page">
+<h1>Canadian holiday map</h1>
+<p class="lede">A Monday can be Family Day in one province and Louis Riel Day in another. Pick a date to see the holiday names across Canada.</p>
+<section id="holiday-map" data-day="{{DAY}}" aria-labelledby="map-title">
+<div class="controls" hidden><label>Source year<select id="map-year">{{YEARS}}</select></label>
+<label>Observed date and holiday<select id="map-day"></select></label></div>
+<div class="plate">
+<div class="cartogram"><h2 id="map-title">{{DATE_TITLE}}</h2><p class="map-subtitle">Select a province or territory for its calendar source.</p>
+<ul class="tiles" aria-label="Canadian calendars by jurisdiction">{{TILES}}</ul>
+<p class="none-key"><b aria-hidden="true">—</b> No entry on this date</p></div>
+<div class="reading"><h3>Holiday names on this date</h3><ol id="map-key" class="entries">{{LEGEND}}</ol>
+<p class="federal"><strong>Federal calendar</strong><span id="federal-name">{{FEDERAL}}</span></p></div></div>
+</section>
+<section id="records"><h2>Read the calendar records</h2><p>The tiles group holidays by the observed date in the Canada Holidays dataset. When the named date differs, it appears under the holiday name. The federal calendar is listed separately. Workplace leave depends on the applicable employment rules.</p>
+<p>Calendar snapshot retrieved {{CAPTURED}}. <a href="https://canada-holidays.ca/">Canada Holidays</a> · <a href="./data/canada.json">Download the source records</a> · <a href="./#planner">Count working days</a></p>
+<details><summary>Province and territory abbreviations</summary><p>{{REGIONS}}</p></details>
+{{RECORDS}}</section>
+</main><footer><a href="./">Holiday Clock</a><a href="https://coolcode.ca/">All CoolCode tools</a></footer></body></html>

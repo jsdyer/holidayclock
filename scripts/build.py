@@ -7,8 +7,10 @@ import re
 import shutil
 import tempfile
 from urllib.parse import urlsplit
+from xml.etree import ElementTree
 
 from search_metadata import add_search_metadata
+from holiday_map import write_map
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -89,6 +91,16 @@ def build(root=ROOT):
         (stage / filename).write_text(add_search_metadata(case_page, case_tool), encoding="utf-8")
         page = add_search_metadata(page, tool)
         index.write_text(page, encoding="utf-8")
+        write_map(stage, tool, reporting["{{VISIT_COUNTER}}"])
+        if on_coolcode:
+            origin = "https://coolcode.ca" + tool["url"]
+            sitemap = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+            for html_file in sorted(stage.glob("*.html")):
+                route = "" if html_file == index else html_file.name
+                entry = ElementTree.SubElement(sitemap, "url")
+                ElementTree.SubElement(entry, "loc").text = origin + route
+            ElementTree.indent(sitemap)
+            ElementTree.ElementTree(sitemap).write(stage / "sitemap.xml", encoding="utf-8", xml_declaration=True)
         (stage / ".nojekyll").touch()
         if output.exists():
             shutil.rmtree(output)

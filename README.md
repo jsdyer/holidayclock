@@ -5,6 +5,7 @@ Compare two country or regional holiday calendars, export a calendar, and count 
 <!-- coolcode:guide -->
 The September 28 to October 2, 2026 example opens with four working days in B.C. and five in Nova Scotia when both endpoints are included. Compare any supported countries and first-level regions, with British Columbia and Nova Scotia as the starting pair. Canada can use nominal or observed dates; other calendars retain their own substitute rules. Export a comparison CSV, dated JSON receipt or all-day ICS calendar. The working-day planner uses public holidays, your selected weekend weekdays and extra closure dates, counting each date once. Confirm applicable workplace rules: these community calendars are not statutory or ATIP deadline advice.
 The biweekly pay calendar lists each payday and can move weekend and observed-holiday payments using your employer’s rule.
+The Canadian holiday map groups the saved provincial and territorial calendars by observed date. Choose the February Monday to see where Family Day, Louis Riel Day, Islander Day and Heritage Day appear.
 <!-- /coolcode:guide -->
 
 ## Use it
@@ -16,6 +17,8 @@ The biweekly pay calendar lists each payday and can move weekend and observed-ho
 5. In the working-day planner, select either displayed calendar. Set a range, non-working weekdays, endpoint inclusion and optional extra closures. Public holidays are closures; bank, optional, school and observance types are not automatically closures. Every date is classified once, with weekends taking precedence over holidays.
 
 A useful example is September 30, 2026. The BC and federal source calendars include National Day for Truth and Reconciliation. It is not shown as a general NS paid holiday. This does not describe all NS public-sector or individual employer arrangements. Nova Scotia Remembrance Day has separate legislation and is not included in this source’s NS paid-holiday set.
+
+The [Canadian holiday map](https://coolcode.ca/holidayclock/canadian-holiday-map.html) reads the retained Canadian years in the monthly snapshot. The observed date groups the source rows, including holidays with different names on the same date. Numbered map tiles match the holiday key. The federal flag is separate from the 13 provinces and territories. The initial map and dated source tables are available without JavaScript. Selecting a year or date updates a shareable URL. Other Canadian years remain available in the two-calendar calculator.
 
 ## Sources and date meanings
 
