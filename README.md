@@ -5,6 +5,7 @@ Compare two country or regional holiday calendars, export a calendar, and count 
 <!-- coolcode:guide -->
 The September 28 to October 2, 2026 example opens with four working days in B.C. and five in Nova Scotia when both endpoints are included. Compare any supported countries and first-level regions, with British Columbia and Nova Scotia as the starting pair. Canada can use nominal or observed dates; other calendars retain their own substitute rules. Export a comparison CSV, dated JSON receipt or all-day ICS calendar. The working-day planner uses public holidays, your selected weekend weekdays and extra closure dates, counting each date once. Confirm applicable workplace rules: these community calendars are not statutory or ATIP deadline advice.
 The biweekly pay calendar lists each payday and can move weekend and observed-holiday payments using your employer’s rule.
+The comparison explains shared dates with different names. In 2026 all six Nova Scotia general paid holidays fall on dates that British Columbia also lists. Nova Scotia has separate rules for Remembrance Day and retail closings.
 The Canadian holiday map groups the saved provincial and territorial calendars by observed date. Choose the February Monday to see where Family Day, Louis Riel Day, Islander Day and Heritage Day appear.
 <!-- /coolcode:guide -->
 

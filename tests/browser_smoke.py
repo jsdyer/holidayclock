@@ -28,7 +28,12 @@ def main():
                 page.wait_for_function("document.querySelector('#working-count').textContent === '4'")
                 page.locator('#year').fill('2026');page.locator('#compare-button').click()
                 page.wait_for_function("document.querySelector('#status').textContent.includes('2026 comparison ready')")
-                assert int(page.locator('#count-a').inner_text())>int(page.locator('#count-b').inner_text())
+                assert page.inner_text('#count-a')=='11' and page.inner_text('#count-b')=='6'
+                assert '6 shared' in page.inner_text('#overlap')
+                assert 'Family Day in A and Heritage Day in B' in page.inner_text('#overlap')
+                assert page.locator('#ns-scope').is_visible()
+                assert 'Separate Remembrance Day Act' in page.inner_text('#rows')
+                assert 'Thanksgiving is a retail closing day' in page.inner_text('#rows')
                 page.locator('#filter').fill('Truth and Reconciliation');assert page.locator('.holiday-row').count()==1
                 page.locator('#filter').fill('<img onerror=alert(1)>');assert page.locator('.holiday-row').count()==0;assert page.locator('img').count()==0
                 page.locator('#filter').fill('')
@@ -38,6 +43,8 @@ def main():
                 assert info.value.suggested_filename.endswith('.ics')
                 page.locator('#country-b').select_option('US');page.locator('#region-b').select_option('WA');page.locator('#compare-button').click()
                 page.wait_for_function("document.querySelector('#table-b').textContent.includes('Washington')")
+                assert not page.locator('#ns-scope').is_visible()
+                assert 'Separate Remembrance Day Act' not in page.inner_text('#rows')
                 assert not outbound,outbound
                 before=page.locator('#rows').inner_text();page.route('https://canada-holidays.ca/**',lambda route:route.fulfill(status=503,body='unavailable'))
                 page.locator('#year').fill('2024');page.locator('#compare-button').click();page.wait_for_function("document.querySelector('#status').textContent.includes('previous comparison is unchanged')")
