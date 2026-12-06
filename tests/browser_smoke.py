@@ -39,6 +39,13 @@ def main():
                 page.locator('#filter').fill('')
                 page.locator('#start').fill('2026-09-28');page.locator('#end').fill('2026-10-02');page.locator('#planner-button').click()
                 page.locator('#planner-result').wait_for(state='visible');assert page.locator('#working-count').inner_text()=='4'
+                assert 'Truth and Reconciliation' in page.locator('#day-list').text_content()
+                page.locator('#extra').fill('2026-10-01')
+                assert page.locator('#planner-result').is_hidden()
+                page.locator('[data-window="7"]').click()
+                page.locator('#planner-result').wait_for(state='visible')
+                assert '7 included dates' in page.locator('#count-breakdown').inner_text()
+                assert page.locator('#extra').input_value() == '2026-10-01'
                 with page.expect_download() as info:page.locator('#ics-a').click()
                 assert info.value.suggested_filename.endswith('.ics')
                 page.locator('#country-b').select_option('US');page.locator('#region-b').select_option('WA');page.locator('#compare-button').click()

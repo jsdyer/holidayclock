@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {countries,regions,validDate,addDays,calendar,compare,extraDates,countDays,advanceDays,csv,ics,validateCanadian,safeSource} from '../web/model.mjs';
+import {countries,regions,validDate,addDays,localDay,plannerWindow,calendar,compare,extraDates,countDays,advanceDays,csv,ics,validateCanadian,safeSource} from '../web/model.mjs';
 import {canadianStore} from '../web/service.mjs';
 const seed=JSON.parse(readFileSync(new URL('../web/data/canada.json',import.meta.url))),canadian=seed.years['2026'];
 const ca=(region,year=2026,observed=true)=>calendar({country:'CA',region},year,{canadian:seed.years[String(year)],observed});
@@ -18,3 +18,10 @@ test('CSV quotes punctuation and neutralizes spreadsheet formulas while retainin
 test('ICS uses exclusive end dates, escapes text, folds UTF8 and keeps stable IDs',()=>{const records=[{...row('2026-12-31','Été, fête; '+ '休'.repeat(70)),note:'First\nSecond',sourceUrl:'https://example.org/'}];const text=ics(records,'Été','2026-01-01T00:00:00.000Z');assert.match(text,/DTEND;VALUE=DATE:20270101/);assert.match(text,/DTSTAMP:20260101T000000Z/);assert.match(text,/Été\\, fête\\;/);assert.match(text,/First\\nSecond/);for(const line of text.split('\r\n'))assert.ok(Buffer.byteLength(line)<=75);assert.equal(text.match(/UID:(.*)/)[1],ics(records,'Été','2026-02-01T00:00:00.000Z').match(/UID:(.*)/)[1]);assert.equal(safeSource('javascript:alert(1)'),'https://github.com/commenthol/date-holidays');});
 test('Canadian cache avoids calls and unbundled requests send only the year',async()=>{let calls=0;const store=canadianStore(seed,'https://canada-holidays.ca/api/v1/holidays',async url=>{calls++;assert.equal(url.search,'?year=2024');return{ok:true,text:async()=>JSON.stringify({holidays:[{...canadian[0],date:'2024-01-01',observedDate:'2024-01-01'}]})};});assert.equal((await store(2026)).kind,'bundled');assert.equal(calls,0);const values=await Promise.all([store(2024),store(2024)]);assert.equal(calls,1);assert.equal(values[0],values[1]);assert.equal((await store(2024)).kind,'fetched');assert.equal(calls,1);});
 test('failed provider response leaves cache intact and permits retry',async()=>{let calls=0;const store=canadianStore(seed,'https://canada-holidays.ca/api/v1/holidays',async()=>{calls++;return{ok:true,text:async()=>JSON.stringify({holidays:[]})};});await assert.rejects(store(2024));await assert.rejects(store(2024));assert.equal(calls,2);assert.deepEqual((await store(2026)).rows,canadian);await assert.rejects(store(2040));assert.equal(calls,2);});
+
+test('planner shortcuts include both endpoints, leap day and the local calendar date',()=>{
+ assert.equal(localDay(new Date(2026,11,31,23,45)), '2026-12-31');
+ assert.deepEqual(plannerWindow('2026-12-31','7'), ['2026-12-31','2027-01-06']);
+ assert.deepEqual(plannerWindow('2024-02-17','month'), ['2024-02-01','2024-02-29']);
+ assert.deepEqual(plannerWindow('2026-12-05','30'), ['2026-12-05','2027-01-03']);
+});

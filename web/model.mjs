@@ -3,6 +3,18 @@ export const engine=new Holidays(),countries=engine.getCountries('en');
 export function regions(country){if(!countries[country])throw Error('Choose a supported country.');return country==='CA'?{FED:'Federal calendar',...engine.getStates('CA','en')}:engine.getStates(country,'en')||{};}
 export function validDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(Date.parse(v+'T12:00:00Z'))||new Date(v+'T12:00:00Z').toISOString().slice(0,10)!==v)throw Error('Use a valid complete calendar date.');return v;}
 export function addDays(v,n){const d=new Date(validDate(v)+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);}
+export function localDay(now = new Date()) {
+  return [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
+}
+export function plannerWindow(start, choice) {
+  validDate(start);
+  if (choice === 'month') {
+    const first = start.slice(0,7) + '-01';
+    return [first, addDays(addDays(first,32).slice(0,7)+'-01',-1)];
+  }
+  if (!['7','30'].includes(choice)) throw Error('Choose a supported date range.');
+  return [start,addDays(start,Number(choice)-1)];
+}
 export function validateCanadian(data,year){
  const rows=data?.holidays,ids=new Set();if(!Array.isArray(rows)||!rows.length||rows.length>200)throw Error('Unrecognized Canadian calendar response.');
  for(const r of rows){if(!Number.isInteger(r?.id)||ids.has(r.id)||typeof r.nameEn!=='string'||!r.nameEn||![0,1].includes(r.federal)||!Array.isArray(r.provinces))throw Error('Incomplete Canadian holiday record.');ids.add(r.id);validDate(r.date);validDate(r.observedDate);if(Number(r.date.slice(0,4))!==year||r.provinces.some(p=>!p||typeof p.id!=='string'||!/^[A-Z]{2}$/.test(p.id)))throw Error('Calendar response does not match the requested year.');}return rows;

@@ -9,6 +9,8 @@ The comparison explains shared dates with different names. In 2026 all six Nova 
 The Canadian holiday map groups the saved provincial and territorial calendars by observed date. Choose the February Monday to see where Family Day, Louis Riel Day, Islander Day and Heritage Day appear.
 <!-- /coolcode:guide -->
 
+The planner starts on the browser’s local date. Its seven-day and thirty-day shortcuts include today and both endpoints. The month shortcut covers the full current month. These keep the selected calendar, weekends and extra closures, and the day list names each public holiday and closure even when they overlap. The separate BC next-30-days page still excludes today by default.
+
 ## Use it
 
 1. Choose both countries and, where available, a province, territory or state. Canada requires a province, territory or the federal calendar. Other countries permit country-wide rules.

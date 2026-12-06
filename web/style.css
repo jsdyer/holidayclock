@@ -22,3 +22,9 @@ body[data-use-case] .hero { grid-template-columns: 1fr; }
   .hero h1 { margin-bottom: .75rem; }
   .hero .eyebrow { margin-bottom: .5rem; }
 }
+
+.quick-dates { margin:.8rem 0; padding:.8rem; background:var(--pale); border-radius:.5rem }
+.quick-dates p { margin:0 0 .5rem }
+.quick-dates button { margin:.2rem .25rem .2rem 0 }
+.day-list div span:first-child { flex:none }
+.day-list div span:last-child { overflow-wrap:anywhere; text-align:right }
