@@ -8,6 +8,7 @@ The biweekly pay calendar lists each payday and can move weekend and observed-ho
 The comparison explains shared dates with different names. In 2026 all six Nova Scotia general paid holidays fall on dates that British Columbia also lists. Nova Scotia has separate rules for Remembrance Day and retail closings.
 The Canadian holiday map groups the saved provincial and territorial calendars by observed date. Choose the February Monday to see where Family Day, Louis Riel Day, Islander Day and Heritage Day appear.
 **Vancouver with Glasgow or Edinburgh** opens shared working days for British Columbia and Scotland. Choose a month to find dates when both places work or see which holiday affects just one. Choose both calendars in the planner for a custom range.
+**School breaks** finds dates when both places have a listed break. Try Bavaria with South Africa, then select a month to see the names behind the overlap. Switch to public holidays for weekdays clear of full-day listings.
 <!-- /coolcode:guide -->
 
 [Open Vancouver with Glasgow or Edinburgh →](https://coolcode.ca/holidayclock/#vancouver-scotland)
@@ -32,7 +33,7 @@ Canada Holidays is a community-maintained project with links to provincial sourc
 
 Canadian nominal dates are the named holiday dates. Observed dates select the source's observedDate field. Whether that is a day off for a particular worker depends on employment rules and substitutions. The federal calendar refers to the source's federal flag, not every workplace in Canada.
 
-The 207 country choices include Canada. Outside the Canadian and UK regional records described here, the app calculates holidays locally using date-holidays 3.39.2. Country-wide rules can omit local holidays. Religious dates, one-off declarations, future legislative changes and historical rules need confirmation. The app displays the library's supplied English labels and public/bank/observance/optional/school categories without upgrading them into legal entitlements. Source: https://github.com/commenthol/date-holidays
+The main calculator’s 207 country choices include Canada. Outside the Canadian and UK regional records described here, the main calculator derives holidays locally using date-holidays 3.39.2. Country-wide rules can omit local holidays. Religious dates, one-off declarations, future legislative changes and historical rules need confirmation. The app displays the library's supplied English labels and public/bank/observance/optional/school categories without upgrading them into legal entitlements. Source: https://github.com/commenthol/date-holidays
 
 The library's calendar data is CC BY-SA 4.0, by commenthol and contributors, with source attributions in web/vendor/DATE-HOLIDAYS-LICENSE.txt. Code is ISC; bundled dependency licences are in web/vendor/BUNDLE-LICENSE.txt. This app does not modify the upstream calendar rules. Exported international calendar records retain source attribution; their data remains subject to CC BY-SA 4.0. Licence: https://creativecommons.org/licenses/by-sa/4.0/
 
@@ -40,13 +41,32 @@ For calendar years using local rules, substitute dates follow the library’s ca
 
 The planner accepts endpoints up to 366 days apart, so including both can count 367 calendar dates. It loads coverage for every year in that range, including cross-year and fiscal-year ranges. It is a generic calendar calculation, not a statutory, court, tax or ATIP deadline calculator. Dates use calendar-day arithmetic at UTC noon to avoid daylight-saving shifts.
 
+## International school breaks and public holidays
+
+[Compare school breaks](https://coolcode.ca/holidayclock/school-breaks.html) opens a separate live comparison. Choose two countries, regions or school groups and a year. Press **Compare dates**. Each row shows one month from day one. The number on the right counts dates listed in both. Select a month to inspect every contributing full day. The link keeps both choices, the year, calendar type and month. Opening the link requests the current records, so a correction can change the result.
+
+On 12 December 2026, the 2026 school calendars for Bavaria and South Africa shared 22 full dates. The longest stretch ran from 30 March through 7 April, when the Bavarian Easter holidays overlapped the South African autumn break. A December break continuing into January counts only through 31 December. Try the public holiday view to count Monday through Friday dates with no listed full-day public holiday on either calendar. These dates describe calendar overlap. Schools, employers and local working hours vary.
+
+### Source, reuse and date rules
+
+This view contains information from [OpenHolidays API](https://www.openholidaysapi.org/en/), available under the [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See the [project FAQ and original sources](https://www.openholidaysapi.org/en/faq/). Exported daily calendar comparisons carry that licence and include source links. The full transformation is available in [breaks.mjs](web/breaks.mjs). The main calculator and its own exports remain separate.
+
+- [Countries](https://openholidaysapi.org/Countries?languageIsoCode=EN) supplies supported ISO country codes. Join Subdivisions and Groups on the service’s own codes. A regional record qualifies for its selected area or a child area. A city-only holiday in Augsburg does not apply across Bavaria. A school group applies only when selected.
+- Statistics/SchoolHolidays and Statistics/PublicHolidays supply the first and last country-level holiday starts. The year list intersects these ranges. Coverage can be partial within them. A missing range or no matching full-day records prompts a change of calendar, region or year.
+- SchoolHolidays and PublicHolidays return separate inclusive local date intervals. Clip each interval to the year and count each date once per place. The overlap includes weekends. Half days appear with source notes and stay outside the counts. Choosing a month changes the display only. The CSV covers the whole year.
+- The [browser client](web/breaks-ui.mjs) reads public JSON on demand. No server collector or credential is required. Refresh the page to obtain a new response. Each source panel shows its retrieval time and original JSON link.
+
 ## Privacy and requests
 
-No keys or registration. Plans, extra closures and selections remain in tab memory; no localStorage is used. International calendars are calculated from the local bundle. Canadian years already cached need no upstream request. An uncached Canadian year sends only a year parameter to canada-holidays.ca using a request with no credentials or referrer. Network providers still see ordinary connection metadata. Downloads remain under your control. The shared CoolCode counter records aggregate opens and excludes form inputs.
+No keys or registration. Opening School breaks loads the example or linked places from openholidaysapi.org. Changes can send the country code, regional code, group, calendar type and calendar year to that service. Requests omit credentials and referrers. Choices appear in the shareable URL fragment. The main calculator’s private workplace closures and plans stay separate.
+
+The main calculator keeps plans and extra closures in tab memory. International rule calendars use the local bundle. Canadian years already cached need no upstream request. An uncached Canadian year sends only a year parameter to canada-holidays.ca using a request with no credentials or referrer. Network providers still see ordinary connection metadata. Downloads remain under your control. The shared CoolCode counter records aggregate opens and excludes form inputs.
 
 Provider failures preserve the last valid comparison and count. Invalid data cannot enter the Canadian cache. Changing a comparison while a request is pending cannot let a late response overwrite a newer comparison. The source timestamp is displayed separately from the receipt generation time.
 
 ## Expand or customize
+
+Edit [web/breaks-config.mjs](web/breaks-config.mjs) to add another example. Use the School breaks page to compare a new pair and copy a, b, year and mode from the link. Add ar or br for subdivisions and ag or bg for groups where relevant. The first example opens by default. Country choices always come from the source. Run the build and checks below, then push to main for the Pages deployment.
 
 Edit web/config.json to change defaultA, defaultB, presets, weekendDays or seedYearOffsets. Country and region options come from the library rather than a fixed showcase list. Use codes available through countries and regions in web/model.mjs. Canadian provinces use two-letter codes and FED selects the federal calendar. The date range cannot exceed the Canadian API's 2013–2038 coverage unless its contract and app validation are reviewed together.
 

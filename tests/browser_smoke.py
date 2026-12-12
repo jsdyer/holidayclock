@@ -11,6 +11,75 @@ ROOT=Path(__file__).resolve().parents[1]
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self,*args):pass
 
+def check_breaks(browser,root):
+    """An extra country and a group exercise choices outside the shortcuts."""
+    import json
+    from urllib.parse import urlsplit,parse_qs
+    def localized(text):
+        return [{'language':'EN','text':text}]
+    def fake(route):
+        url=urlsplit(route.request.url)
+        path=url.path
+        args=parse_qs(url.query)
+        cc=args.get('countryIsoCode',[''])[0]
+        assert 'referer' not in route.request.headers
+        if path=='/Countries':
+            data=[{'isoCode':k,'name':localized(v)} for k,v in [('DE','Germany'),('ZA','South Africa'),('BE','Belgium'),('BR','Brazil')]]
+        elif path=='/Subdivisions':
+            data=[{'code':'DE-BY','name':localized('Bavaria')}] if cc=='DE' else []
+        elif path=='/Groups':
+            data=[{'code':k,'name':localized(k)} for k in ['BE-DE','BE-FR']] if cc=='BE' else []
+        elif path.startswith('/Statistics/'):
+            blank=cc=='BR' and path.endswith('SchoolHolidays')
+            data={'oldestStartDate':'0001-01-01' if blank else '2023-12-01',
+                  'youngestStartDate':'0001-01-01' if blank else '2027-01-01'}
+        else:
+            kind=path.removeprefix('/').removesuffix('Holidays')
+            assert kind in ['School','Public']
+            start='2026-02-06' if cc=='DE' else '2026-02-08'
+            data=[{'type':kind,'name':localized('Winter <b>break</b>'),'nationwide':True,
+                   'startDate':start,'endDate':'2026-02-10','temporalScope':'FullDay'}]
+            if cc=='BE' and kind=='School':
+                assert args['groupCode']==['BE-FR']
+        route.fulfill(status=200,content_type='application/json',body=json.dumps(data),
+                      headers={'Access-Control-Allow-Origin':'*'})
+    for width in [320,1240]:
+        pg=browser.new_page(viewport={'width':width,'height':880})
+        faults=[]
+        pg.on('pageerror',lambda e:faults.append(str(e)))
+        pg.route('https://**/*',lambda r:r.abort())
+        pg.route('https://openholidaysapi.org/**',fake)
+        pg.goto(root+'school-breaks.html')
+        pg.wait_for_selector('#answer')
+        assert pg.locator('#numbers strong').first.inner_text()=='3'
+        assert pg.locator('#months button').count()==12
+        assert 'Winter <b>break</b>' in pg.inner_text('#detail')
+        pg.locator('#months button').nth(6).click()
+        assert 'July 2026' in pg.inner_text('#detail')
+        assert 'month=7' in pg.url
+        pg.reload()
+        pg.wait_for_selector('#answer')
+        assert 'July 2026' in pg.inner_text('#detail')
+        assert pg.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        pg.select_option('#country-b','BE')
+        pg.wait_for_selector('#group-b:enabled')
+        pg.select_option('#group-b','BE-FR')
+        pg.click('#load')
+        pg.wait_for_selector('#answer')
+        assert 'Belgium' in pg.inner_text('#numbers')
+        assert 'bg=BE-FR' in pg.url
+        pg.select_option('#country-b','BR')
+        pg.wait_for_function("document.querySelector('#notice').textContent.includes('No school break')")
+        assert pg.locator('#answer').is_hidden()
+        assert pg.locator('#load').is_disabled()
+        pg.select_option('#mode','Public')
+        pg.click('#load')
+        pg.wait_for_selector('#answer')
+        assert 'Weekdays clear' in pg.inner_text('#numbers')
+        assert not faults, faults
+        pg.close()
+
+
 def main():
     screenshots=ROOT/'browser-checks';screenshots.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as temporary:
@@ -97,6 +166,7 @@ def main():
                 case_page.reload()
                 assert case_page.locator('#map-day').input_value() == day
                 assert case_page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                check_breaks(browser,f'http://127.0.0.1:{server.server_port}/holidayclock/')
                 browser.close()
             print('Browser checks passed: Canadian and international calendars, working days, ICS, preserved results, mobile layout')
         finally:server.shutdown()

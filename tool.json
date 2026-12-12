@@ -1,7 +1,7 @@
 {
   "id": "holidayclock",
   "title": "Holiday Clock",
-  "description": "Count business days, compare holiday calendars and map the names of Canadian holidays on the same observed date across provinces and territories.",
+  "description": "Count business days, map Canadian holidays and compare school breaks or public holidays in two places.",
   "category": "places",
   "tags": [
     "holidays",
@@ -11,7 +11,11 @@
     "comparison",
     "scotland",
     "bank-holidays",
-    "united-kingdom"
+    "united-kingdom",
+    "school-holidays",
+    "school-breaks",
+    "openholidays",
+    "half-term"
   ],
   "icon": "history",
   "url": "/holidayclock/",
@@ -20,7 +24,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Canada Holidays, GOV.UK bank holidays and local date-holidays rules show working dates shared by two calendars.",
+    "detail": "Canada Holidays, GOV.UK and local rules cover working days. OpenHolidays supplies live school and public holiday comparisons.",
     "cadence": "Monthly"
   }
 }

@@ -92,6 +92,14 @@ def build(root=ROOT):
         page = add_search_metadata(page, tool)
         index.write_text(page, encoding="utf-8")
         write_map(stage, tool, reporting["{{VISIT_COUNTER}}"])
+        breaks = stage / "school-breaks.html"
+        breaks_page = breaks.read_text(encoding="utf-8")
+        breaks_page = breaks_page.replace("{{METRICS}}", reporting["{{VISIT_COUNTER}}"] if on_coolcode else "")
+        breaks_page = breaks_page.replace("{{ISSUE_LINK}}", reporting["{{ISSUE_LINK}}"] if on_coolcode else "")
+        breaks_tool = {**tool, "title": "Compare school breaks and public holidays",
+                       "url": tool["url"] + breaks.name,
+                       "description": "Compare school and public holidays in two countries or regions, explore monthly overlaps and find the longest shared break."}
+        breaks.write_text(add_search_metadata(breaks_page, breaks_tool), encoding="utf-8")
         if on_coolcode:
             origin = "https://coolcode.ca" + tool["url"]
             sitemap = ElementTree.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")

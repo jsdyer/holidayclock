@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-CA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compare school breaks and public holidays | Holiday Clock</title>
+<meta name="description" content="Find school breaks that overlap in two countries or regions. Compare monthly calendars, see the longest shared stretch and check public holidays separately.">
+<link rel="icon" href="./calendar.svg"><link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./breaks.css">
+{{METRICS}}<script src="./breaks-ui.mjs" type="module"></script>
+</head><body data-tool="holidayclock">
+<a class="skip" href="#main">Skip to calendars</a>
+<header class="top"><a class="brand" href="https://coolcode.ca/">CoolCode.ca</a><nav aria-label="Page"><a href="./">Holiday Clock</a><a href="#sources">Sources</a></nav></header>
+<main id="main">
+<nav class="views" aria-label="Holiday Clock views"><a href="./">Business days</a><a href="./#vancouver-scotland">B.C. and Scotland</a><a href="./canadian-holiday-map.html">Canadian map</a><a href="./school-breaks.html" aria-current="page">School breaks</a></nav>
+<p class="eyebrow">Holiday Clock · International</p>
+<h1>When do the breaks line up?</h1>
+<p class="intro">Compare school breaks in two places. Switch to public holidays to find weekdays clear in both calendars.</p>
+<p class="hint">OpenHolidays receives the selected country, region, group and year.</p>
+<div id="examples" class="examples"><button type="button" id="jump" hidden>See the overlap ↓</button></div>
+<form id="pair">
+<div id="choices"></div>
+<div class="actions"><label>Calendar<select id="mode"><option value="School">School breaks</option><option value="Public">Public holidays</option></select></label>
+<label>Year<select id="year" disabled></select></label><button class="primary" id="load" disabled>Compare dates</button></div>
+<p class="hint">This international source covers selected countries in Europe, the Americas and Africa. For Canada or the UK, use <a href="./">Holiday Clock’s business days view</a>.</p>
+</form>
+<p id="notice" role="status">Loading the country list…</p><button type="button" id="retry" hidden>Try again</button>
+<noscript>Turn on JavaScript to load the calendars.</noscript>
+<section id="answer" hidden aria-labelledby="summary">
+<h2 id="summary" tabindex="-1"></h2>
+<p id="lead"></p>
+<div id="numbers"></div>
+<div class="legend"><span class="both">Both</span><span class="a">A only</span><span class="b">B only</span><span class="none">No listing</span></div>
+<p class="hint">Read each row from the first day of the month. Select a month to see the exact dates. The number at right counts dates listed in both.</p>
+<div class="chart"><div id="months" role="group" aria-label="Explore a month"></div>
+<section id="detail" tabindex="-1" aria-live="polite"></section></div>
+<p id="caveat"></p>
+<div class="exports"><a id="link">Link to this comparison</a><button type="button" id="export">Full days CSV</button></div>
+<details><summary>Check dates and coverage in each source</summary><div id="records"></div></details>
+</section>
+<section id="sources">
+<h2>What the dates mean</h2>
+<p>OpenHolidays lists school breaks and public holidays separately. The chart counts each full date once in its local calendar, including weekends. Ranges stop at the year boundary. A blank day means no matching full-day entry was returned. Regional calendars, recommended dates and individual schools can differ.</p>
+<p>Available years follow the first and last holiday starts recorded for each country. Coverage can be partial, especially at the edges or for smaller regions. Confirm plans with the school or employer.</p>
+<p>Contains information from <a href="https://www.openholidaysapi.org/en/">OpenHolidays API</a> under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database Licence 1.0</a>. The exported calendar data carry the same licence. <a href="https://github.com/jsdyer/holidayclock/blob/main/web/breaks.mjs">How the dates are compared</a> · <a href="https://www.openholidaysapi.org/en/faq/">Sources and licence details</a></p>
+</section>
+</main>
+<footer><span>Holiday Clock / CoolCode</span><div><a href="https://github.com/jsdyer/holidayclock">Source code</a>{{ISSUE_LINK}}<a href="https://coolcode.ca/">All tools</a></div></footer></body></html>
