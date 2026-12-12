@@ -28,3 +28,40 @@ body[data-use-case] .hero { grid-template-columns: 1fr; }
 .quick-dates button { margin:.2rem .25rem .2rem 0 }
 .day-list div span:first-child { flex:none }
 .day-list div span:last-child { overflow-wrap:anywhere; text-align:right }
+
+.scotland-example, .view-switch {display:flex; gap:.7rem 1rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem}
+.scotland-example a {font-weight:700}
+.scotland-example span {flex:1 1 20rem; font-size:.925rem}
+.view-switch {gap:.4rem}
+.view-switch button[aria-pressed=true], #work-months button[aria-pressed=true] {background:var(--green); color:var(--white)}
+#holiday-dates .downloads {margin:0 0 1rem}
+.work-summary {display:flex; align-items:center; gap:1rem 2rem; flex-wrap:wrap; margin:.65rem 0 1rem; background:var(--white); border:1px solid var(--line); padding:1rem 1.25rem}
+.work-summary span {display:block}
+.work-summary strong {font:3rem/1.1 var(--serif)}
+#work-next {font-weight:bold}
+#work-months {display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:.4rem; margin:1rem 0}
+#work-months button {padding:.5rem 0 0; display:grid; justify-items:center; overflow:hidden; font-size:.9rem}
+#work-months button strong {font:1.8rem var(--serif); margin-bottom:.5rem}
+#work-months button span {height:.42rem; background:var(--yellow); justify-self:start}
+#work-detail {background:var(--pale); padding:1.1rem; margin-bottom:1rem}
+#work-detail p, #work-detail ul {margin:.5rem 0 0}
+#work-detail ul {padding-left:1.1rem}
+#work-detail li::marker {color:var(--green)}
+#planner-shared {padding:.8rem; background:var(--pale)}
+@media(max-width:900px) {#work-months {grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:500px) {#work-months {grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+#work-detail table {width:100%; table-layout:fixed; border-spacing:3px; margin:.5rem 0}
+#work-detail caption {text-align:left; font-size:.95rem; padding-bottom:.65rem}
+#work-detail th {font-size:.875rem}
+#work-detail td {text-align:center; padding:.3rem 0; background:var(--white); border-radius:3px}
+#work-detail td:empty {background:none}
+#work-detail td span {display:block; font-size:.875rem}
+#work-detail .status-both {background:var(--green); color:var(--white)}
+#work-detail .status-a, #work-detail .status-b {background:#f6d998}
+#work-detail .status-neither {background:#d9ddd7}
+@media(max-width:500px) {
+  #work-detail {padding:.65rem}
+  #work-detail table {border-spacing:2px}
+  #work-detail td span {font-size:.82rem; line-height:1.3; min-height:1.3em}
+}

@@ -7,6 +7,7 @@ The September 28 to October 2, 2026 example opens with four working days in B.C.
 The biweekly pay calendar lists each payday and can move weekend and observed-holiday payments using your employer’s rule.
 The comparison explains shared dates with different names. In 2026 all six Nova Scotia general paid holidays fall on dates that British Columbia also lists. Nova Scotia has separate rules for Remembrance Day and retail closings.
 The Canadian holiday map groups the saved provincial and territorial calendars by observed date. Choose the February Monday to see where Family Day, Louis Riel Day, Islander Day and Heritage Day appear.
+[Vancouver with Glasgow or Edinburgh](https://coolcode.ca/holidayclock/#vancouver-scotland) opens shared working days for British Columbia and Scotland. Choose a month to find dates when both places work or see which holiday affects just one. Choose both calendars in the planner for a custom range.
 <!-- /coolcode:guide -->
 
 The planner starts on the browser’s local date. Its seven-day and thirty-day shortcuts include today and both endpoints. The month shortcut covers the full current month. These keep the selected calendar, weekends and extra closures, and the day list names each public holiday and closure even when they overlap. The separate BC next-30-days page still excludes today by default.
@@ -17,7 +18,7 @@ The planner starts on the browser’s local date. Its seven-day and thirty-day s
 2. Pick a year from 2013 to 2038 and compare. The defaults are BC and Nova Scotia. Presets are shortcuts, not the supported list.
 3. Search names or dates, or show dates that occur in only one calendar. Counts refer to distinct dates; the same date can contain different named holidays.
 4. Download the full comparison as CSV or JSON, or either calendar as an ICS file. These are downloaded files, not automatically updating calendar subscriptions. Filters do not remove records from exports.
-5. In the working-day planner, select either displayed calendar. Set a range, non-working weekdays, endpoint inclusion and optional extra closures. Public holidays are closures; bank, optional, school and observance types are not automatically closures. Every date is classified once, with weekends taking precedence over holidays.
+5. In the working-day planner, select one calendar or both. Set a range, non-working weekdays, endpoint inclusion and optional extra closures. Public holidays include the bank holiday dates returned by GOV.UK for covered UK regions. Other types from the rule library are informational. Every date is classified once, with weekends taking precedence over holidays.
 
 A useful example is September 30, 2026. The BC and federal source calendars include National Day for Truth and Reconciliation. It is not shown as a general NS paid holiday. This does not describe all NS public-sector or individual employer arrangements. Nova Scotia Remembrance Day has separate legislation and is not included in this source’s NS paid-holiday set.
 
@@ -25,15 +26,15 @@ The [Canadian holiday map](https://coolcode.ca/holidayclock/canadian-holiday-map
 
 ## Sources and date meanings
 
-Canada Holidays is a community-maintained project with links to provincial sources, not an official government API. The public API supports 2013–2038. The local cache contains actual records for 2025–2028 captured on November 23, 2026. Each refresh replaces that four-year rolling window. Source: https://canada-holidays.ca/api
+Canada Holidays is a community-maintained project with links to provincial sources, not an official government API. The public API supports 2013–2038. The page shows the capture date and years in the local cache. Each refresh replaces that four-year rolling window. Source: https://canada-holidays.ca/api
 
 Canadian nominal dates are the named holiday dates. Observed dates select the source's observedDate field. Whether that is a day off for a particular worker depends on employment rules and substitutions. The federal calendar refers to the source's federal flag, not every workplace in Canada.
 
-The 207 country choices include Canada. Other countries and their first-level regions calculate locally using date-holidays 3.39.2. Country-wide rules can omit local holidays. Religious dates, one-off declarations, future legislative changes and historical rules need confirmation. The app displays the library's supplied English labels and public/bank/observance/optional/school categories without upgrading them into legal entitlements. Source: https://github.com/commenthol/date-holidays
+The 207 country choices include Canada. Outside the Canadian and UK regional records described here, the app calculates holidays locally using date-holidays 3.39.2. Country-wide rules can omit local holidays. Religious dates, one-off declarations, future legislative changes and historical rules need confirmation. The app displays the library's supplied English labels and public/bank/observance/optional/school categories without upgrading them into legal entitlements. Source: https://github.com/commenthol/date-holidays
 
 The library's calendar data is CC BY-SA 4.0, by commenthol and contributors, with source attributions in web/vendor/DATE-HOLIDAYS-LICENSE.txt. Code is ISC; bundled dependency licences are in web/vendor/BUNDLE-LICENSE.txt. This app does not modify the upstream calendar rules. Exported international calendar records retain source attribution; their data remains subject to CC BY-SA 4.0. Licence: https://creativecommons.org/licenses/by-sa/4.0/
 
-International substitute dates follow the library’s calendar-year output: for example, Washington’s December 31, 2021 observed New Year holiday belongs to the 2021 calendar, even though its named holiday is January 1, 2022. Canadian observed dates preserve their nominal date in each record.
+For calendar years using local rules, substitute dates follow the library’s calendar-year output: for example, Washington’s December 31, 2021 observed New Year holiday belongs to the 2021 calendar, even though its named holiday is January 1, 2022. Canadian observed dates preserve their nominal date in each record.
 
 The planner accepts endpoints up to 366 days apart, so including both can count 367 calendar dates. It loads coverage for every year in that range, including cross-year and fiscal-year ranges. It is a generic calendar calculation, not a statutory, court, tax or ATIP deadline calculator. Dates use calendar-day arithmetic at UTC noon to avoid daylight-saving shifts.
 
@@ -49,10 +50,23 @@ Edit web/config.json to change defaultA, defaultB, presets, weekendDays or seedY
 
 Add extra workplace closures directly in the planner. To change permanent calendar rules, update the vendored date-holidays release deliberately and preserve its licences, attributions and bundle reproducibility. Its 1.5 MB bundle is used for a concrete purpose: global, offline holiday calculations without passing user plans to a service. No npm installation is needed to build or run this app.
 
-To refresh Canadian records manually:
+## UK calendar source and reuse
+
+The [GOV.UK Bank Holidays API](https://www.api.gov.uk/gds/bank-holidays/) provides [one JSON document](https://www.gov.uk/bank-holidays.json) by public GET. No registration, keys, cookies or visitor requests are required. The monthly workflow checks all three divisions, coverage, dates and titles, then retains the capture in web/data/uk.json. The first capture on 12 December 2026 covered 2021–2029. Refer to the current capture for available years.
+
+Join on division and calendar date for service schedules, transit comparisons or forecast annotations. Use the event title and notes to label substitute days. England and Wales share one list. Scotland and Northern Ireland each have their own list. The Scotland list covers both Glasgow and Edinburgh. Local council, school, workplace and paid-leave rules can differ. Use the published bank holiday date as supplied, without adding a second date for the weekend. In covered years this replaces the regional public rules. UK country-wide dates, additional observances and uncovered years use the local rule library. Source credit travels with each UK event in the downloads.
+
+[GOV.UK bank holidays](https://www.gov.uk/bank-holidays). Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
+The Shared working days view counts Monday through Friday on the same local calendar date, regardless of time zone. Each cell shows whether both, one or neither calendar is working. The planner applies the same custom weekends and extra closures to both, and can cross year boundaries. The monthly view always uses its own Monday through Friday baseline. For example, Scotland lists a World Cup bank holiday for 15 June 2026 and B.C. has no public holiday that day. That leaves 21 shared June workdays.
+
+## Refresh
+
+The scheduled refresh runs both collectors. To repeat the refresh locally run
 
 ```sh
 python3 scripts/refresh.py
+python3 scripts/refresh_uk.py
 ```
 
 The collector fetches the configured rolling years, validates every response and atomically replaces web/data/canada.json only after all years succeed. GitHub Actions runs this monthly and on manual dispatch when refresh_data is selected. It retains the cache in Git history and builds the captured commit. Ordinary pushes and PRs build offline from the retained cache. A failed refresh prevents deployment and preserves the last successful site. GitHub can suspend public-repository schedules after 60 days without repository activity.

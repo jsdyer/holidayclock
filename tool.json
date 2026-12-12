@@ -8,7 +8,10 @@
     "calendar",
     "working-days",
     "canada",
-    "comparison"
+    "comparison",
+    "scotland",
+    "bank-holidays",
+    "united-kingdom"
   ],
   "icon": "history",
   "url": "/holidayclock/",
@@ -17,7 +20,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Canada Holidays records and local date-holidays rules compare calendars; custom working-day assumptions stay in your browser.",
+    "detail": "Canada Holidays, GOV.UK bank holidays and local date-holidays rules show working dates shared by two calendars.",
     "cadence": "Monthly"
   }
 }

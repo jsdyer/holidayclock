@@ -1,4 +1,5 @@
 """Exercise comparisons, privacy boundaries and working-day counts at a project subpath."""
+import os
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -17,7 +18,7 @@ def main():
         server=ThreadingHTTPServer(('127.0.0.1',0),partial(QuietHandler,directory=temporary));threading.Thread(target=server.serve_forever,daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser=p.chromium.launch();page=browser.new_page(viewport={'width':1280,'height':1000});errors=[];outbound=[]
+                browser=p.chromium.launch(executable_path=os.environ.get('CHROME_BIN'));page=browser.new_page(viewport={'width':1280,'height':1000});errors=[];outbound=[]
                 page.on('pageerror',lambda error:errors.append(str(error)))
                 page.on('request',lambda request:outbound.append(request.url) if 'canada-holidays.ca' in request.url else None)
                 page.goto(f'http://127.0.0.1:{server.server_port}/holidayclock/')
@@ -67,6 +68,23 @@ def main():
                 assert case_page.locator('h1').inner_text() in case_page.title()
                 assert case_page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
                 map_url = f'http://127.0.0.1:{server.server_port}/holidayclock/canadian-holiday-map.html'
+                case_page.goto(f'http://127.0.0.1:{server.server_port}/holidayclock/#vancouver-scotland')
+                case_page.locator('#working-dates').wait_for(state='visible')
+                assert case_page.locator('#region-b').input_value() == 'SCT'
+                assert 'GOV.UK' in case_page.inner_text('#source-status')
+                assert case_page.locator('#work-months button').count() == 12
+                case_page.locator('#work-months button').nth(5).click()
+                count = case_page.inner_text('#work-months button[aria-pressed=true] strong')
+                assert case_page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                case_page.locator('#plan-month').click()
+                case_page.locator('#planner-shared').wait_for(state='visible')
+                assert case_page.inner_text('#working-count') == count
+                assert case_page.locator('#planner-side').input_value() == 'both'
+                case_page.locator('#holiday-toggle').click()
+                assert case_page.locator('#holiday-dates').is_visible()
+                case_page.locator('#working-toggle').click()
+                assert 'Jun' in case_page.inner_text('#work-detail')
+                assert case_page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 case_page.goto(map_url)
                 case_page.locator('#map-day').wait_for(state='visible')
                 assert case_page.locator('.tiles li').count() == 13
