@@ -7,8 +7,10 @@ The September 28 to October 2, 2026 example opens with four working days in B.C.
 The biweekly pay calendar lists each payday and can move weekend and observed-holiday payments using your employer’s rule.
 The comparison explains shared dates with different names. In 2026 all six Nova Scotia general paid holidays fall on dates that British Columbia also lists. Nova Scotia has separate rules for Remembrance Day and retail closings.
 The Canadian holiday map groups the saved provincial and territorial calendars by observed date. Choose the February Monday to see where Family Day, Louis Riel Day, Islander Day and Heritage Day appear.
-[Vancouver with Glasgow or Edinburgh](https://coolcode.ca/holidayclock/#vancouver-scotland) opens shared working days for British Columbia and Scotland. Choose a month to find dates when both places work or see which holiday affects just one. Choose both calendars in the planner for a custom range.
+**Vancouver with Glasgow or Edinburgh** opens shared working days for British Columbia and Scotland. Choose a month to find dates when both places work or see which holiday affects just one. Choose both calendars in the planner for a custom range.
 <!-- /coolcode:guide -->
+
+[Open Vancouver with Glasgow or Edinburgh →](https://coolcode.ca/holidayclock/#vancouver-scotland)
 
 The planner starts on the browser’s local date. Its seven-day and thirty-day shortcuts include today and both endpoints. The month shortcut covers the full current month. These keep the selected calendar, weekends and extra closures, and the day list names each public holiday and closure even when they overlap. The separate BC next-30-days page still excludes today by default.
 
