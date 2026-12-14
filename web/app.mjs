@@ -1,9 +1,10 @@
 import {countries,regions,compare,validDate,addDays,localDay,plannerWindow,extraDates,countDays,csv,ics} from './model.mjs';
 import {divisionFor,regionalCalendar,sharedDays} from './shared.mjs';
 import {showShared,renderShared} from './shared-ui.mjs';
+import {setupVacation} from './vacation-ui.mjs';
 import {canadianStore} from './service.mjs';
 const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
-let config,getCanada,uk,current=null,request=0,plannerRequest=0;
+let vacation,config,getCanada,uk,current=null,request=0,plannerRequest=0;
 const dateFormat=new Intl.DateTimeFormat('en-CA',{month:'short',day:'numeric',timeZone:'UTC'}),weekday=new Intl.DateTimeFormat('en-CA',{weekday:'long',timeZone:'UTC'});
 function textStatus(id,message,error=false){$(id).textContent=message;$(id).classList.toggle('error',error);}
 function option(select,value,label){const n=el('option',label);n.value=value;select.append(n);}
@@ -27,7 +28,7 @@ function sourceSummary(c) {
   if (calendars.some(p => p.country !== 'CA' && (!official(p) || c.allTypes))) parts.push(`Local date-holidays ${config.sources.libraryVersion} rules · reviewed ${config.sources.reviewedAt}`);
   return parts.join(' / ');
 }
-async function runCompare(event){event?.preventDefault();const token=++request,settings=selection(),key=JSON.stringify(settings);textStatus('status','Preparing the selected calendars…');$('compare-button').disabled=true;
+async function runCompare(event){event?.preventDefault();vacation?.sync();const token=++request,settings=selection(),key=JSON.stringify(settings);textStatus('status','Preparing the selected calendars…');$('compare-button').disabled=true;
  try{validateYear(settings.year);const [a,b]=await Promise.all([calculate(settings.a,settings.year,settings),calculate(settings.b,settings.year,settings)]);if(token!==request)return;if(key!==JSON.stringify(selection())){textStatus('status','The selection changed while calendars were loading. Compare again to use it.');return;}
   current={...settings,recordsA:a.records,recordsB:b.records,rows:compare(a.records,b.records),capturedAt:new Date().toISOString(),captures:[a.capture,b.capture].filter(Boolean)};plannerRequest++;$('planner-button').disabled=false;$('planner-result').hidden=true;textStatus('planner-status','Use one calendar or both together. Ranges can cross years.');render();textStatus('status',`${settings.year} comparison ready. ${settings.observed?'Canadian observed dates':'Canadian nominal dates'} selected.`);return true;
  }catch(e){if(token===request)textStatus('status',`${e.message} ${current?'Your previous comparison is unchanged.':'No comparison has loaded yet.'}`,true);}finally{if(token===request)$('compare-button').disabled=false;}}
@@ -58,7 +59,7 @@ function renderRows(){if(!current)return;const query=$('filter').value.trim().to
  }if(!rows.length)$('rows').append(el('p','No dates match these filters. Clear the search or show all dates.','empty-results'));}
 function download(name,text,type){const url=URL.createObjectURL(new Blob([text],{type})),a=el('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function exportFile(kind){if(!current)return;const c=current,stem=`holidayclock-${c.year}`;if(kind==='csv')download(stem+'.csv',csv(c.rows,[label(c.a),label(c.b)]),'text/csv;charset=utf-8');else if(kind==='json')download(stem+'.json',JSON.stringify({schema:'coolcode.holidayclock.v1',generatedAt:c.capturedAt,year:c.year,observedCanada:c.observed,includeOtherTypes:c.allTypes,source:sourceSummary(c),attribution:{internationalRules:'date-holidays 3.39.2 by commenthol and contributors; CC BY-SA 4.0 data',license:'https://creativecommons.org/licenses/by-sa/4.0/',source:'https://github.com/commenthol/date-holidays'},calendars:[{...c.a,label:label(c.a),holidays:c.recordsA},{...c.b,label:label(c.b),holidays:c.recordsB}]},null,2),'application/json');else{const side=kind==='ics-a'?'a':'b';download(`${stem}-${c[side].country}-${c[side].region||'national'}.ics`,ics(side==='a'?c.recordsA:c.recordsB,label(c[side]),c.capturedAt),'text/calendar;charset=utf-8');}}
-async function runPlanner(event){event?.preventDefault();if(!current){textStatus('planner-status','Compare calendars first.',true);return;}const token=++plannerRequest,c=current,side=$('planner-side').value,start=$('start').value,end=$('end').value,weekends=[...document.querySelectorAll('[name="weekend"]:checked')].map(n=>Number(n.value));$('planner-button').disabled=true;textStatus('planner-status','Preparing the calendar coverage for this range…');
+async function runPlanner(event){event?.preventDefault();vacation?.sync();if(!current){textStatus('planner-status','Compare calendars first.',true);return;}const token=++plannerRequest,c=current,side=$('planner-side').value,start=$('start').value,end=$('end').value,weekends=[...document.querySelectorAll('[name="weekend"]:checked')].map(n=>Number(n.value));$('planner-button').disabled=true;textStatus('planner-status','Preparing the calendar coverage for this range…');
  try{validDate(start);validDate(end);countDays(start,end,[]);const first=Number(start.slice(0,4)),last=Number(end.slice(0,4)),extra=extraDates($('extra').value),settings={weekends,extra,includeStart:$('include-start').checked,includeEnd:$('include-end').checked};validateYear(first);validateYear(last);const years=Array.from({length:last-first+1},(_,i)=>first+i),sides=side==='both'?['a','b']:[side];
  const rows = await Promise.all(sides.map(async key => {
    const sets = await Promise.all(years.map(y=>calculate(c[key],y,{observed:c.observed,allTypes:false})));
@@ -182,8 +183,16 @@ async function init(){try{const [configuration,seed,bankHolidays]=await Promise.
      scotland();
    });
  }
+ vacation=setupVacation({calculate,label,selection,validateYear,download,maximumYear:config.maximumYear});
+ for(const link of document.querySelectorAll('[data-vacation]')){
+   link.addEventListener('click',()=>vacation.run());
+ }
  if (location.hash === '#vancouver-scotland') await scotland();
  else if (await runCompare()) await runPlanner();
+ if(location.hash==='#vacation'){
+   await vacation.run();
+   $('vacation').scrollIntoView();
+ }
  for (const button of document.querySelectorAll('[data-example-side]')) {
    button.addEventListener('click', () => openWorkedWeek(button.dataset.exampleSide));
    button.disabled = false;

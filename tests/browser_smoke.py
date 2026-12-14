@@ -98,6 +98,24 @@ def main():
                 page.wait_for_function("document.querySelector('#working-count').textContent === '4'")
                 page.locator('#year').fill('2026');page.locator('#compare-button').click()
                 page.wait_for_function("document.querySelector('#status').textContent.includes('2026 comparison ready')")
+                page.locator('[data-vacation]').click()
+                page.locator('#vacation-result').wait_for(state='visible')
+                assert page.locator('#vacation-length').inner_text()=='9 days together'
+                assert 'Family Day' in page.inner_text('#vacation-holidays')
+                assert 'year=2027&day=2027-02-15' in page.locator('#vacation-holidays a').first.get_attribute('href')
+                assert 'Heritage Day' in page.inner_text('#vacation-holidays')
+                with page.expect_download() as saved:
+                    page.locator('#leave-ics-a').click()
+                assert saved.value.suggested_filename=='holidayclock-leave-a-2027-02-13.ics'
+                assert 'DTSTART;VALUE=DATE:20270216' in saved.value.path().read_text()
+                page.locator('#budget-a').fill('0')
+                assert page.locator('#vacation-result').is_hidden()
+                page.locator('#vacation-submit').click()
+                page.locator('#vacation-result').wait_for(state='visible')
+                assert page.locator('#leave-ics-a').is_hidden()
+                page.set_viewport_size({'width':320,'height':800})
+                assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                page.set_viewport_size({'width':1280,'height':1000})
                 assert page.inner_text('#count-a')=='11' and page.inner_text('#count-b')=='6'
                 assert '6 shared' in page.inner_text('#overlap')
                 assert 'Family Day in A and Heritage Day in B' in page.inner_text('#overlap')

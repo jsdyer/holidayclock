@@ -9,7 +9,12 @@ The comparison explains shared dates with different names. In 2026 all six Nova 
 The Canadian holiday map groups the saved provincial and territorial calendars by observed date. Choose the February Monday to see where Family Day, Louis Riel Day, Islander Day and Heritage Day appear.
 **Vancouver with Glasgow or Edinburgh** opens shared working days for British Columbia and Scotland. Choose a month to find dates when both places work or see which holiday affects just one. Choose both calendars in the planner for a custom range.
 **School breaks** finds dates when both places have a listed break. Try Bavaria with South Africa, then select a month to see the names behind the overlap. Switch to public holidays for weekdays clear of full-day listings.
+**Plan time off together** ranks shared breaks by length with separate leave allowances. Try four days each in BC and Nova Scotia for 2027. Both can take February 13–21 off by booking February 16–19, assuming the listed Monday holiday and a Saturday–Sunday weekend.
 <!-- /coolcode:guide -->
+
+[Plan time off together](https://coolcode.ca/holidayclock/#vacation) opens the shared vacation planner for the following calendar year by default. Choose a compared year or the working-day planner’s custom range, including its start and end settings. Both calendars use the planner’s weekend and extra closure settings. Public holidays are computed separately with the selected Canadian date rule. Workplace rules and substitutions can vary.
+
+Every listed interval is as long as possible within its dates and budgets. A sliding window counts each person’s required working days independently. The list ranks by consecutive days off, then fewer total days of leave and then earlier start. Each ICS file includes only one person’s proposed leave days. Choose Compare across Canada to pass a listed holiday date to the Canadian map when the observed date is available in the bundled calendars. Holidays and weekends are already free. The dates and allowances stay in the browser. For a Canadian year outside the saved files, only the year goes to Canada Holidays.
 
 [Open Vancouver with Glasgow or Edinburgh →](https://coolcode.ca/holidayclock/#vancouver-scotland)
 
